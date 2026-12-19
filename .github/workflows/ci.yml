@@ -62,6 +62,7 @@ jobs:
       - run: node tests/test_luci.cjs
       - run: node tests/test_telephony_luci.cjs
       - run: sh tests/test_bootok.sh
+      - run: sh tests/test_kmods.sh
       - run: sh tests/test_sysupgrade.sh
       - run: sh tests/test_update.sh
       - run: sh tests/test_wget_curl.sh

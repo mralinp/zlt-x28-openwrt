@@ -21,7 +21,7 @@ an `.ipk`: paths, modes, versions and dependencies. The image and the signed fee
 | `x28-leds` | Front LEDs from radio, signal, WAN and Wi-Fi state through the vendor `tz_gpio_leds` driver | `/sbin/x28-leds` |
 | `x28-bootok` | Resets the running slot's boot tries in `misc` after a good boot | `/etc/init.d/x28-bootok` |
 | `x28-storage` | Attaches `user_data` as the overlay (about 278 MB); makes `firstboot` clear that overlay; the sysupgrade keep list | `/lib/preinit/79_x28_user_data`, `/sbin/firstboot` |
-| `x28-kmods` | Loads our kernel modules about 30 s after boot, after the boot counter is reset; stops after three unfinished loads in a row | `/etc/init.d/x28-kmods`, lists in `/etc/x28-kmods.d/` |
+| `x28-kmods` | Loads our kernel modules about 30 s after boot, after the boot counter is reset; stops after three unfinished loads in a row (an orderly reboot is not one) and warns on the Status overview | `/etc/init.d/x28-kmods`, lists in `/etc/x28-kmods.d/` |
 | `x28-update` | Update notice on LuCI's Overview and `x28-upgrade` | `/usr/sbin/x28-upgrade`, `/usr/libexec/x28-update-check` |
 
 ## Image-only

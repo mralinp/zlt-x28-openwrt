@@ -34,11 +34,14 @@ KERNEL = '4.19.205-x28'
 VERSION = '1:' + KERNEL
 # Bump when the content of any package built from real.txt changes: opkg only upgrades to a higher version.
 REV = 2
-LOADER_REV = 3  # The loader changes independently of the kernel modules.
+LOADER_REV = 4  # The loader changes independently of the kernel modules.
 STUBS = pathlib.Path(__file__).resolve().parents[2] / 'package/x28-kmod-stubs/stubs.txt'
 REAL = STUBS.with_name('real.txt')
 LOADER = pathlib.Path(__file__).resolve().parents[2] / 'package/x28-kmods/files/x28-kmods.init'
 LIST_DIR = './etc/x28-kmods.d'
+# The loader's LuCI warning while it has stopped loading (#674).
+LOADER_FILES = [('./www/luci-static/resources/view/status/include/06_x28kmods.js', LOADER.parents[1] / 'htdocs/luci-static/resources/view/status/include/06_x28kmods.js'),
+                ('./usr/share/rpcd/acl.d/x28-kmods.json', LOADER.parents[1] / 'root/usr/share/rpcd/acl.d/x28-kmods.json')]
 PACKAGES = pathlib.Path(__file__).resolve().parents[2] / 'package/x28-packages.ini'
 # An image build enables the loader itself (IPKG_INSTROOT is set then); on a running system opkg does it.
 LOADER_SCRIPTS = [('postinst', b'#!/bin/sh\n[ -n "${IPKG_INSTROOT}" ] || /etc/init.d/x28-kmods enable\nexit 0\n'),
@@ -240,7 +243,8 @@ def build(names, out, real=(), loader=None, packages=()):
               files_of(n, m, kmods), 'aarch64_generic') for n, m, kmods, d in real]
     if loader:
         pkgs.append(('x28-kmods', f'kernel (= {VERSION})', 'Loads the modules in /lib/modules/x28 at boot, after the A/B boot counter is reset.',
-                     [('./etc/init.d/x28-kmods', pathlib.Path(loader).read_bytes(), 0o755)], 'all', LOADER_SCRIPTS, f'{VERSION}-r{LOADER_REV}'))
+                     [('./etc/init.d/x28-kmods', pathlib.Path(loader).read_bytes(), 0o755)] +
+                     [(d, src.read_bytes(), 0o644) for d, src in LOADER_FILES], 'all', LOADER_SCRIPTS, f'{VERSION}-r{LOADER_REV}'))
     pkgs += list(packages)
     for name, depends, description, *rest in pkgs:
         version = VERSION if not rest else rest[3] if len(rest) > 3 else f'{VERSION}-r{REV}'

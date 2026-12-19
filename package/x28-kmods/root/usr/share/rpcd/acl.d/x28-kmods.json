@@ -1,0 +1,10 @@
+{
+	"x28-kmods": {
+		"description": "Show whether the x28-kmods loader has stopped loading modules",
+		"read": {
+			"file": {
+				"/var/run/x28-kmods.blocked": [ "read" ]
+			}
+		}
+	}
+}
