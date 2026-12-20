@@ -9,6 +9,9 @@
 	. /lib/netifd/netifd-wireless.sh
 	init_wireless_driver "$@"
 }
+# netifd forces isolate=1 on bridged APs (multicast_to_unicast) and expects bridge hairpin to forward between clients; mt_wifi
+# never hands those frames to the bridge, so NoForwarding=1 cut clients off from each other (#675). Keep the user's isolate.
+_wireless_set_brsnoop_isolation() { :; }
 
 MTWIFI_DIR=${MTWIFI_DIR:-/etc/wireless/mediatek}
 MTWIFI_REGIONS=${MTWIFI_REGIONS:-/usr/share/x28-wifi/regions}

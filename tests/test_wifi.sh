@@ -4,6 +4,8 @@
 set -e
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 INCLUDE_ONLY=1 MTWIFI_DIR=$dir MTWIFI_REGIONS=$(dirname "$0")/../package/x28-wifi/files/regions MTWIFI_CHANNELS5=$(dirname "$0")/../package/x28-wifi/files/channels5 . "$(dirname "$0")/../package/x28-wifi/files/mtwifi.sh"
+json_add_boolean() { echo "netifd isolate injection not disabled (#675)"; exit 1; }
+_wireless_set_brsnoop_isolation 1; unset -f json_add_boolean
 printf 'Default\nSSID1=old\nAuthMode=OPEN\nWPAPSK1=12345678\nChannel=6\n' > "$dir/p.dat"
 mtwifi_render "$dir/p.dat" 'SSID1=My Net & |x\y' AuthMode=WPA2PSK 'WPAPSK1=k&|\ey' HideSSID=1
 [ "$(cat "$dir/p.dat")" = "$(printf 'Default\nSSID1=My Net & |x\\y\nAuthMode=WPA2PSK\nWPAPSK1=k&|\\ey\nChannel=6\nHideSSID=1')" ] || { cat "$dir/p.dat"; exit 1; }
