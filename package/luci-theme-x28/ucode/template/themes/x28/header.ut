@@ -1,0 +1,87 @@
+{#
+ Based on the LuCI Bootstrap theme header.
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board');
+	const bootstrap = `${media}/../bootstrap`;
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+	<head>
+		<meta charset="utf-8">
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${node ? ` - ${node.title}` : ''}`) }} - LuCI</title>
+		<script src="{{ media }}/theme.js"></script>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="{{ bootstrap }}/cascade.css">
+		<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="{{ bootstrap }}/mobile.css">
+		<link rel="stylesheet" href="{{ media }}/x28.css">
+		<link rel="icon" type="image/svg+xml" href="{{ media }}/favicon.svg">
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+		{% if (!blank_page): %}
+		<a class="x28-skip" href="#maincontent">{{ _('Skip to content') }}</a>
+		<div id="x28-bar">
+			<button type="button" id="x28-burger" aria-label="{{ _('Menu') }}" aria-controls="x28-side" aria-expanded="false">&#9776;</button>
+			<a class="x28-brand" href="/">
+				<img class="x28-logo-light" src="{{ media }}/logo-small.svg" alt="">
+				<img class="x28-logo-dark" src="{{ media }}/logo-dark-small.svg" alt="">
+				<span>{{ striptags(boardinfo.hostname ?? '?') }}</span>
+			</a>
+			<div id="indicators"></div>
+			<button type="button" id="x28-theme" data-auto="{{ _('Auto') }}" data-light="{{ _('Light') }}" data-dark="{{ _('Dark') }}" data-label="{{ _('Theme') }}"></button>
+		</div>
+		<nav id="x28-side" aria-label="{{ _('Main menu') }}">
+			<ul id="modemenu" style="display:none"></ul>
+			<ul id="x28-menu"></ul>
+		</nav>
+		<div id="x28-shade"></div>
+
+		<div id="maincontent" class="container" tabindex="-1">
+			{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+					{% if (dispatcher.lookup("admin/system/admin")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if (boardinfo.rootfs_type == "initramfs"): %}
+				<div class="alert-message warning">
+					<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+					<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+					{% if (dispatcher.lookup("admin/system/flash")): %}
+					  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			<noscript>
+				<div class="alert-message warning">
+					<h4>{{ _('JavaScript required!') }}</h4>
+					<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+				</div>
+			</noscript>
+
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}

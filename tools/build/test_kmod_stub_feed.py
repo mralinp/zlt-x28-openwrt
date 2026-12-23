@@ -210,7 +210,7 @@ class Build(unittest.TestCase):
                 if dest.startswith('./etc/init.d/'):
                     self.assertRegex(data.decode(), r'(?m)^START=\d+$', dest)  # `enable` needs it
                     self.assertEqual(mode, 0o755, dest)
-            if any(s[0] in ('postinst', 'prerm') for s in scripts):  # the enable and disable scripts exist for init scripts only
+            if any(s[0] == 'prerm' for s in scripts):  # the disable script exists for init scripts only
                 self.assertTrue(any(d.startswith('./etc/init.d/') for d, _, _ in files), name)
 
     def test_a_config_file_is_listed_in_conffiles_and_a_package_may_have_no_files(self):
@@ -242,7 +242,7 @@ class Build(unittest.TestCase):
     def test_x28_base_requires_every_other_package_of_the_spec(self):
         pk = {p[0]: p for p in f.read_packages()}
         base = set(pk['x28-base'][1].split(', '))
-        others = set(pk) - {'x28-base'}
+        others = set(pk) - {'x28-base', 'luci-theme-x28'}  # the theme is optional and can be removed
         self.assertEqual(others - base, set(), 'a package of the spec is not protected by x28-base')
         self.assertEqual(base - others, {'kernel', 'x28-kmods', 'x28-nrband'})  # the kernel record, the loader and the band tool, which are built elsewhere
         # nothing depends on x28-base, or removing it would be refused

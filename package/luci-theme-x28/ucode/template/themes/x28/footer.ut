@@ -1,0 +1,22 @@
+{#
+ Based on the LuCI Bootstrap theme footer. Licensed to the public under the Apache License 2.0.
+-#}
+		{% if (!blank_page): %}
+		</div>
+		<footer>
+			<span>
+				Powered by
+				<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+					{{ version.luciname }} ({{ version.luciversion }})</a>
+				/
+				<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
+					{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</a>
+				{% if (lua_active): %}
+					/ {{ _('Lua compatibility mode active') }}
+				{% endif %}
+			</span>
+		</footer>
+		<script type="text/javascript">L.require('menu-x28')</script>
+		{% endif %}
+	</body>
+</html>

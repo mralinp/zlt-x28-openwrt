@@ -1,0 +1,286 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* X28 glass theme, loaded after Bootstrap's cascade.css and mobile.css. */
+
+/* ---- Tokens: brand colours from docs/assets/BRAND.md ---- */
+:root {
+	--x28-teal: #14b8a6;
+	--x28-ink: #0f1b2d;
+	--x28-paper: #e6edf3;
+
+	--x28-text: #0f1b2d;
+	--x28-text-soft: #3d4b60;
+	--x28-link: #0b625c;          /* teal is too light for text on white */
+	--x28-focus: #0b625c;
+	--x28-danger: #a3161b;
+	--x28-ok: #0f5f37;
+	--x28-warn: #7a4b00;
+
+	--x28-glass: rgba(255, 255, 255, .72);
+	--x28-solid: rgba(255, 255, 255, .92);
+	--x28-field: rgba(255, 255, 255, .96);
+	--x28-border: rgba(15, 27, 45, .14);
+	--x28-control-border: #6b7a90;
+	--x28-shadow: 0 8px 28px rgba(15, 27, 45, .14);
+	--x28-overlay: rgba(230, 237, 243, .86);
+	--x28-base: #e6edf3;
+	--x28-blur: blur(14px) saturate(1.3);
+	--x28-side: 232px;
+	--x28-bar: 52px;
+
+	/* Bootstrap's own variables, so pages that use them follow the theme */
+	--background-color-h: 210;
+	--background-color-s: 35%;
+	--text-color-h: 216;
+	--text-color-s: 50%;
+	--text-color-l: 12%;
+	--primary-color-high: #0b625c;
+	--primary-color-medium: #0f766e;
+	--primary-color-low: #0b625c;
+	--on-primary-color: #fff;
+}
+
+:root[data-darkmode="true"] {
+	--x28-teal: #2dd4bf;
+	--x28-text: #e6edf3;
+	--x28-text-soft: #b4c0cf;
+	--x28-link: #2dd4bf;
+	--x28-focus: #2dd4bf;
+	--x28-danger: #ff9a9a;
+	--x28-ok: #6ee7a8;
+	--x28-warn: #fcd34d;
+
+	--x28-glass: rgba(15, 27, 45, .68);
+	--x28-solid: rgba(17, 30, 49, .92);
+	--x28-field: #0c1626;
+	--x28-border: rgba(230, 237, 243, .14);
+	--x28-control-border: #71829a;
+	--x28-shadow: 0 8px 28px rgba(0, 0, 0, .4);
+	--x28-overlay: rgba(9, 16, 28, .80);
+	--x28-base: #0b1422;
+
+	--background-color-h: 216;
+	--background-color-s: 45%;
+	--background-color-l: 12%;
+	--text-color-h: 210;
+	--text-color-s: 35%;
+	--text-color-l: 93%;
+	--primary-color-high: #2dd4bf;
+	--primary-color-medium: #14b8a6;
+	--primary-color-low: #0f766e;
+	--on-primary-color: #06201d;
+}
+
+/* Without backdrop blur, translucent panels would be hard to read: make them solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	:root { --x28-glass: #fff; --x28-solid: #fff; }
+	:root[data-darkmode="true"] { --x28-glass: #111e31; --x28-solid: #111e31; }
+}
+@media (prefers-reduced-transparency: reduce) {
+	:root { --x28-glass: #fff; --x28-solid: #fff; }
+	:root[data-darkmode="true"] { --x28-glass: #111e31; --x28-solid: #111e31; }
+}
+
+/* ---- Background: overlay, picture, and a gradient that shows when the picture is missing ---- */
+html { background: var(--x28-base); }
+body { background: transparent; color: var(--x28-text); }
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	background:
+		linear-gradient(var(--x28-overlay), var(--x28-overlay)),
+		url(bg.jpg) center / cover no-repeat,
+		radial-gradient(circle at 15% 20%, #14776f, transparent 55%),
+		radial-gradient(circle at 85% 80%, #1d3f78, transparent 55%),
+		var(--x28-base);
+}
+a, a:visited { color: var(--x28-link); }
+:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, .cbi-dropdown:focus-visible, [tabindex]:focus-visible {
+	outline: 2px solid var(--x28-focus);
+	outline-offset: 2px;
+}
+#maincontent:focus { outline: 0; }
+
+/* ---- Layout: top bar, sidebar, drawer ---- */
+body { padding: 0; }
+.x28-skip { position: absolute; left: -999px; z-index: 1000; padding: .5em 1em; background: var(--x28-field); border-radius: 8px; }
+.x28-skip:focus { left: 8px; top: 8px; }
+#x28-bar, #x28-side {
+	position: fixed;
+	z-index: 800;
+	background: var(--x28-glass);
+	-webkit-backdrop-filter: var(--x28-blur);
+	backdrop-filter: var(--x28-blur);
+	border: 0 solid var(--x28-border);
+}
+#x28-bar { top: 0; left: 0; right: 0; height: var(--x28-bar); display: flex; align-items: center; gap: .6em; padding: 0 12px; border-bottom-width: 1px; }
+.x28-brand { display: flex; align-items: center; gap: .5em; min-width: 0; font-size: 17px; font-weight: 600; text-decoration: none; }
+.x28-brand, .x28-brand:visited { color: var(--x28-text); }
+.x28-brand img { width: 30px; height: 30px; padding: 2px; flex: none; }
+.x28-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x28-logo-dark, :root[data-darkmode="true"] .x28-logo-light { display: none; }
+:root[data-darkmode="true"] .x28-logo-dark { display: block; }
+#indicators { margin-left: auto; display: flex; gap: .3em; white-space: nowrap; min-width: 0; overflow-x: auto; }
+#x28-theme, #x28-burger { flex: none; min-height: 36px; min-width: 36px; padding: 0 .7em; border-radius: 10px; border: 1px solid var(--x28-control-border); background: var(--x28-field); color: var(--x28-text); line-height: 34px; cursor: pointer; }
+#x28-burger { display: none; font-size: 18px; }
+#x28-side { top: var(--x28-bar); bottom: 0; left: 0; width: var(--x28-side); overflow-y: auto; overscroll-behavior: contain; padding: 10px 8px 24px; border-right-width: 1px; }
+#x28-side ul { list-style: none; margin: 0; padding: 0; }
+#x28-side a, #x28-side button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: 9px; background: none; box-shadow: none; color: var(--x28-text); font: inherit; font-size: 14px; line-height: 20px; text-align: left; text-decoration: none; cursor: pointer; word-break: normal; }
+#x28-side a:hover, #x28-side button:hover { background: var(--x28-border); }
+#x28-side button::after { content: '\203A'; float: right; transition: transform .15s; }
+#x28-side button[aria-expanded="true"]::after { transform: rotate(90deg); }
+#x28-side ul ul { padding-left: 12px; }
+#x28-side a[aria-current="page"], #modemenu li.active a { background: var(--x28-teal); color: var(--x28-ink); font-weight: 600; }
+#x28-side .x28-here > button { font-weight: 600; }
+#modemenu { display: flex; gap: 4px; margin-bottom: 8px; }
+#x28-shade { display: none; }
+#maincontent.container, #maincontent { max-width: none; margin: 0; padding: calc(var(--x28-bar) + 16px) 16px 16px calc(var(--x28-side) + 16px); }
+#maincontent > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+footer { margin-left: var(--x28-side); padding: 12px 16px; color: var(--x28-text-soft); border: 0; }
+h2, h3, h4, legend, label, .cbi-value-title, .cbi-map-descr, .cbi-section-descr, .cbi-value-description { color: var(--x28-text); }
+.cbi-map-descr, .cbi-section-descr, .cbi-value-description, .cbi-tab-descr, footer a { color: var(--x28-text-soft); }
+h2 { padding: 0; margin: .2em 0 .6em; }
+
+@media (max-width: 991px) {
+	#x28-burger { display: block; }
+	#x28-side { visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility 0s .2s; width: min(280px, 85vw); background: var(--x28-solid); }
+	body.x28-open #x28-side { visibility: visible; transform: none; transition: transform .2s; }
+	body.x28-open #x28-shade { display: block; position: fixed; inset: var(--x28-bar) 0 0 0; z-index: 799; background: rgba(0, 0, 0, .5); }
+	body.x28-open { overflow: hidden; }
+	#maincontent.container, #maincontent { padding-left: 10px; padding-right: 10px; }
+	footer { margin-left: 0; }
+}
+@media (max-width: 480px) {
+	.x28-brand span { display: none; }
+}
+
+/* ---- Cards. The blur sits on ::before so dropdowns are not trapped in a stacking context. ---- */
+.cbi-section, .cbi-map > .cbi-section-node, #view > .table { position: relative; }
+.cbi-section { margin: 0 auto 16px; padding: 16px; border: 1px solid var(--x28-border); border-radius: 16px; box-shadow: var(--x28-shadow); background: none; }
+.cbi-section::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--x28-glass);
+	-webkit-backdrop-filter: var(--x28-blur);
+	backdrop-filter: var(--x28-blur);
+}
+.cbi-section .cbi-section { box-shadow: none; padding: 12px; }
+.cbi-section .cbi-section::before { display: none; }
+.cbi-section > h3, .cbi-section > legend { margin: 0 0 .6em; padding: 0; border: 0; background: none; }
+/* text outside a card sits directly on the picture */
+#view > h2, #view > .cbi-map > h2, #view > .cbi-map-descr, #view > .cbi-map > .cbi-map-descr, #view > div > h2, #view > div > .cbi-map-descr { text-shadow: 0 0 8px var(--x28-base), 0 0 2px var(--x28-base); }
+
+/* ---- Tables and fields stay close to opaque ---- */
+.table, .cbi-section-table { background: var(--x28-solid); border-radius: 10px; }
+.tr.table-titles, .tr.cbi-section-table-titles, .table .tr:first-child .th { background: var(--x28-border); }
+.table .td, .table .th { border-top-color: var(--x28-border); color: var(--x28-text); }
+.tr.cbi-rowstyle-2, .tr.cbi-rowstyle-1 { background: transparent; }
+input[type="text"], input[type="password"], input[type="number"], input[type="tel"], input[type="search"], input[type="email"], input[type="url"], input:not([type]), select, textarea, .cbi-dropdown:not(.btn):not(.cbi-button), .cbi-dynlist > .item {
+	background-color: var(--x28-field);
+	color: var(--x28-text);
+	border: 1px solid var(--x28-control-border);
+	border-radius: 8px;
+}
+select, input { min-height: 32px; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--primary-color-medium); }
+.cbi-input-invalid, .cbi-input-invalid input { border-color: var(--x28-danger) !important; color: var(--x28-danger); }
+::placeholder { color: var(--x28-text-soft); opacity: 1; }
+[disabled] { cursor: not-allowed; }
+.cbi-dropdown[open] > ul.dropdown, .cbi-dropdown > ul.dropdown { background: var(--x28-field); border-color: var(--x28-control-border); border-radius: 8px; }
+.cbi-dropdown[open] > ul.dropdown > li { color: var(--x28-text); }
+.cbi-dropdown[open] > ul.dropdown > li.focus, .cbi-dropdown[open] > ul.dropdown > li:hover { background: var(--x28-teal); color: var(--x28-ink); }
+pre, code, kbd, #syslog, #dmesg { background: var(--x28-field); color: var(--x28-text); border-radius: 8px; }
+
+/* ---- Buttons ---- */
+.btn, .cbi-button, .item::after { background: var(--x28-field); color: var(--x28-text); border: 1px solid var(--x28-control-border); border-radius: 9px; text-shadow: none; }
+.btn:hover, .cbi-button:hover { border-color: var(--x28-focus); }
+.btn.primary, .btn.important, .cbi-button.important, .cbi-button-action, .cbi-button-apply, .cbi-button-save, .cbi-button-positive, .cbi-button-add {
+	background: var(--x28-teal); border-color: var(--x28-teal); color: var(--x28-ink); font-weight: 600;
+}
+.cbi-button-remove, .cbi-button-reset, .cbi-button-negative, .btn.danger, .cbi-section-remove .cbi-button { background: var(--x28-field); color: var(--x28-danger); border-color: var(--x28-danger); }
+.actions, .cbi-page-actions { background: var(--x28-solid); border: 1px solid var(--x28-border); border-radius: 12px; }
+
+/* ---- Tabs: a scrolling row of pills ---- */
+.tabs, .cbi-tabmenu { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--x28-solid); border: 1px solid var(--x28-border); border-radius: 12px; }
+.tabs > li, .cbi-tabmenu > li { flex: none; height: auto; max-width: none; margin: 0; background: none; border: 0; border-radius: 8px; }
+.tabs > li:not(.active), .cbi-tabmenu > .cbi-tab-disabled { background: none; color: var(--x28-text); }
+.tabs > li:not(.active):hover, .cbi-tabmenu > .cbi-tab-disabled:hover { background: var(--x28-border); }
+.tabs > li > a, .cbi-tabmenu > li > a { padding: 6px 12px; line-height: 20px; color: var(--x28-text); }
+.tabs > li.active, .cbi-tabmenu > li.cbi-tab { background: var(--x28-teal); }
+.tabs > li.active > a, .cbi-tabmenu > li.cbi-tab > a { color: var(--x28-ink); font-weight: 600; }
+
+/* ---- Modals and login ---- */
+#modal_overlay { background: rgba(5, 10, 18, .55); }
+.modal { background: var(--x28-solid); color: var(--x28-text); border: 1px solid var(--x28-border); border-radius: 16px; box-shadow: var(--x28-shadow); -webkit-backdrop-filter: var(--x28-blur); backdrop-filter: var(--x28-blur); padding: 18px; }
+.modal.login { max-width: 400px; margin: 14vh auto 2em; background: var(--x28-glass); }
+.modal.login::before { content: ''; display: block; width: 72px; height: 72px; margin: 0 auto 8px; background: url(logo-small.svg) center / contain no-repeat; }
+:root[data-darkmode="true"] .modal.login::before { background-image: url(logo-dark-small.svg); }
+.modal.login .cbi-section { border: 0; box-shadow: none; padding: 0; }
+.modal.login .cbi-section::before { display: none; }
+#modal_overlay > .modal.login .cbi-value { display: block; margin: 0 0 10px; padding: 0; }
+#modal_overlay > .modal.login .cbi-value-title { display: block; width: auto; float: none; padding: 0 0 4px; text-align: left; color: var(--x28-text); }
+#modal_overlay > .modal.login .cbi-value-field { display: block; margin: 0; }
+#modal_overlay > .modal.login input { width: 100%; min-height: 40px; }
+#modal_overlay > .modal.login h4 { text-align: center; }
+/* the login page shows the picture itself, not the grey modal wash */
+#modal_overlay:has(> .modal.login) { background: transparent; }
+@media (max-width: 600px) {
+	.modal { width: calc(100% - 16px); margin: 1em auto; padding: 12px; }
+	.modal.login { margin-top: 8vh; }
+}
+
+/* ---- States: alerts, loading, empty, progress ---- */
+.alert-message, .alert-message.warning, .alert-message.notice, .alert-message.success, .alert-message.error, .alert-message.danger, .cbi-tooltip.error, .cbi-tooltip.notice {
+	background: var(--x28-solid);
+	color: var(--x28-text);
+	text-shadow: none;
+	border: 1px solid var(--x28-border);
+	border-left: 5px solid var(--x28-teal);
+	border-radius: 12px;
+	padding: 12px 14px;
+}
+.alert-message h4 { color: inherit; }
+.alert-message.warning { border-left-color: var(--x28-warn); }
+.alert-message.error, .alert-message.danger, .cbi-tooltip.error { border-left-color: var(--x28-danger); }
+.alert-message.success { border-left-color: var(--x28-ok); }
+.spinning { color: var(--x28-text); }
+.tr.placeholder > .td, .table .tr > .td em, .x28-empty { color: var(--x28-text-soft); }
+.x28-empty { text-align: center; padding: 1.5em; font-style: italic; }
+.cbi-progressbar { height: 10px; border: 1px solid var(--x28-control-border); border-radius: 99px; background: var(--x28-field); }
+.cbi-progressbar > div { background: var(--x28-teal); border-radius: 99px; }
+.cbi-progressbar::before { color: var(--x28-text); text-shadow: none; }
+
+/* ---- Small boxes used by Network, Status and Firewall ---- */
+.ifacebox { background: var(--x28-solid); border-color: var(--x28-border); border-radius: 10px; }
+.ifacebox .ifacebox-head { background: var(--x28-border); border-bottom-color: var(--x28-border); color: var(--x28-text); }
+.ifacebox .ifacebox-head[style], .zonebadge[style] { color: #111; }
+.ifacebox .ifacebox-head.active { background: var(--x28-teal); color: var(--x28-ink); }
+.ifacebadge, .cbi-tooltip { background: var(--x28-field); color: var(--x28-text); border-color: var(--x28-border); }
+
+/* ---- Narrow screens: nothing may push the page sideways ---- */
+@media (max-width: 767px) {
+	/* Software, Processes and similar toolbars */
+	#view .control-group { display: flex; flex-wrap: wrap; white-space: normal; max-width: 100%; }
+	#view .controls, #view .controls > * { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; min-width: 0; }
+	#view .controls > * { flex: 1 1 100%; }
+	.cbi-section { padding: 10px; border-radius: 12px; }
+	.cbi-section-node, .cbi-section > div { max-width: 100%; }
+	.table:not(.cbi-section-table) { overflow-wrap: anywhere; }
+	#view { overflow-wrap: break-word; }
+	.cbi-section > .table { overflow-x: auto; }
+	.cbi-value-field input[type="text"], .cbi-value-field input[type="password"], .cbi-value-field select, .cbi-value-field textarea, .cbi-value-field .cbi-dropdown, .cbi-dynlist { max-width: 100%; min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: .001ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .001ms !important;
+		scroll-behavior: auto !important;
+	}
+}

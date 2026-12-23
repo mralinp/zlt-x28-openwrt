@@ -1,0 +1,8 @@
+#!/bin/sh
+# Register the theme. It becomes the default only the first time, so a later upgrade keeps the owner's choice.
+uci -q get luci.themes.X28 >/dev/null && exit 0
+uci -q get luci.themes >/dev/null || uci set luci.themes=internal
+uci set luci.themes.X28=/luci-static/x28
+uci set luci.main.mediaurlbase=/luci-static/x28
+uci commit luci
+exit 0

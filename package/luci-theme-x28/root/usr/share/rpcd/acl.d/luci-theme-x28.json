@@ -1,0 +1,17 @@
+{
+	"luci-theme-x28": {
+		"description": "Read what the X28 dashboard on the Overview page shows",
+		"read": {
+			"file": {
+				"/sbin/x28-modem-status": [ "exec" ],
+				"/sys/class/thermal/thermal_zone0/temp": [ "read" ],
+				"/sys/class/thermal/thermal_zone0/type": [ "read" ]
+			},
+			"ubus": {
+				"luci-rpc": [ "getNetworkDevices", "getDHCPLeases" ],
+				"network.interface": [ "dump" ],
+				"system": [ "info" ]
+			}
+		}
+	}
+}

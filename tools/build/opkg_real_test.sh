@@ -101,6 +101,7 @@ if [ -f /pkg/x28-packages.ini ]; then
 		check "$p installs" "$(try $p)" 0
 		check "  is version $(ver $p)" "$(opkg list-installed $p | grep -c " - $(ver $p)\$")" 1
 		while read -r _ mode dest src; do
+			case $dest in /etc/uci-defaults/*) continue ;; esac  # run and deleted by the postinst
 			check "  $dest is the source file" "$(cmp -s /pkg/$src $dest && echo same || echo different)" same
 			case $mode in 0755) want=rwxr-xr-x ;; 0644) want=rw-r--r-- ;; *) want=$mode ;; esac  # busybox has no stat
 			check "  $dest has mode $mode" "$(ls -l $dest | cut -c2-10)" "$want"

@@ -61,5 +61,26 @@ for (let i = 0; i < 40; i++) store.push(msg('l' + i, 'in', '+989350000000', 400 
  // second page
  find(root, n => n.tag == 'button' && /Older/.test(text(n)))[0].click();
  assert.equal(items().length, 6);
+ // search: by name, number or message text, over every conversation
+ const search = q => { view.search.value = q; view.search.attrs.input(); };
+ search('ali'); assert.equal(items().length, 1); assert.match(text(items()[0]), /Ali/);
+ search('LONG3'); assert.equal(items().length, 1); assert.match(text(items()[0]), /\+989350000000/);
+ search('nothing like it'); assert.equal(items().length, 0); assert.match(text(root), /No conversation matches\./);
+ search('');
+ // unread: nothing on the first visit; a new incoming message is counted until its conversation is opened
+ assert.equal(find(root, cls('unread')).length, 0);
+ store.push(msg('u', 'in', 'MCI Club', 9.5e9, 'news'));
+ await view.refresh();
+ assert.equal(find(root, cls('unread')).length, 1);
+ assert.equal(text(find(root, cls('x28-badge'))[0]), '1');
+ find(root, cls('unread'))[0].attrs.click();
+ assert.equal(find(root, cls('unread')).length, 0);
+ // segment counter: the limits of x28-sms encode()
+ const seg = t => { const c = view.segments(t); return [c.unicode, c.parts, c.left]; };
+ const eq = (t, want) => assert.equal(String(seg(t)), String(want), JSON.stringify(t.slice(0, 12)) + ' x' + t.length);
+ eq('', [false, 0, 160]); eq('a'.repeat(160), [false, 1, 0]); eq('a'.repeat(161), [false, 2, 145]);
+ eq('{'.repeat(80), [false, 1, 0]); eq('a'.repeat(152) + '{' + 'a'.repeat(10), [false, 2, 141]);   // the pair moves to part 2
+ eq('س'.repeat(70), [true, 1, 0]); eq('س'.repeat(71), [true, 2, 63]); eq('😀'.repeat(36), [true, 2, 61]);
+ assert.equal(view.segments('a'.repeat(1530)).tooLong, false); assert.equal(view.segments('a'.repeat(1531)).tooLong, true);
  console.log('x28-telephony luci: ok');
 })().catch(e => { console.error(e); process.exit(1); });
